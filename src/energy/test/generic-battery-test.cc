@@ -122,6 +122,52 @@ BatteryEnergyFractionTestCase::DoRun()
 /**
  * @ingroup energy-tests
  *
+ * @brief Check the internal resistance of a pack of battery cells
+ */
+class BatteryCellPackTestCase : public TestCase
+{
+  public:
+    BatteryCellPackTestCase();
+
+    void DoRun() override;
+};
+
+BatteryCellPackTestCase::BatteryCellPackTestCase()
+    : TestCase("Internal resistance of a pack of battery cells")
+{
+}
+
+void
+BatteryCellPackTestCase::DoRun()
+{
+    const uint8_t series = 3;
+    const uint8_t parallel = 2;
+
+    Ptr<Node> node = CreateObject<Node>();
+    GenericBatteryModelHelper batteryHelper;
+    Ptr<EnergySource> battery = batteryHelper.Install(node, PANASONIC_CGR18650DA_LION);
+
+    DoubleValue cellResistance;
+    battery->GetAttribute("InternalResistance", cellResistance);
+
+    batteryHelper.SetCellPack(battery, series, parallel);
+
+    DoubleValue packResistance;
+    battery->GetAttribute("InternalResistance", packResistance);
+
+    // The number of cells in series is not a multiple of the number of cells in parallel
+    NS_TEST_ASSERT_MSG_EQ_TOL(packResistance.Get(),
+                              cellResistance.Get() * series / parallel,
+                              1.0e-12,
+                              "Incorrect internal resistance of the cell pack");
+
+    battery->Dispose();
+    Simulator::Destroy();
+}
+
+/**
+ * @ingroup energy-tests
+ *
  * @brief Generic battery TestSuite
  */
 class GenericBatteryTestSuite : public TestSuite
@@ -135,6 +181,7 @@ GenericBatteryTestSuite::GenericBatteryTestSuite()
 {
     AddTestCase(new DischargeBatteryTestCase, TestCase::Duration::QUICK);
     AddTestCase(new BatteryEnergyFractionTestCase, TestCase::Duration::QUICK);
+    AddTestCase(new BatteryCellPackTestCase, TestCase::Duration::QUICK);
 }
 
 /// create an instance of the test suite

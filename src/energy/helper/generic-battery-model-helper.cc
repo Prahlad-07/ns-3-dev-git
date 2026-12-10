@@ -129,7 +129,7 @@ GenericBatteryModelHelper::SetCellPack(Ptr<energy::EnergySource> energySource,
     energySource->SetAttribute("ExponentialVoltage", DoubleValue(vExp.Get() * series));
     energySource->SetAttribute("ExponentialCapacity", DoubleValue(qExp.Get() * parallel));
 
-    energySource->SetAttribute("InternalResistance", DoubleValue(r.Get() * (series / parallel)));
+    energySource->SetAttribute("InternalResistance", DoubleValue(r.Get() * series / parallel));
 }
 
 void
