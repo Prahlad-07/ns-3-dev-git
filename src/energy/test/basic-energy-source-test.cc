@@ -75,6 +75,63 @@ BasicEnergySourceSmallEnergyTestCase::DoRun()
 /**
  * @ingroup energy-tests
  *
+ * @brief Check that the energy source is left empty when a device draws more
+ * energy than the energy source holds.
+ */
+class BasicEnergySourceExhaustedTestCase : public TestCase
+{
+  public:
+    BasicEnergySourceExhaustedTestCase();
+
+    void DoRun() override;
+};
+
+BasicEnergySourceExhaustedTestCase::BasicEnergySourceExhaustedTestCase()
+    : TestCase("Device drawing more energy than the energy source holds")
+{
+}
+
+void
+BasicEnergySourceExhaustedTestCase::DoRun()
+{
+    const double initialEnergyJ = 1.0;
+    const double supplyVoltageV = 3.0;
+    const double currentA = 1.0;
+
+    Ptr<Node> node = CreateObject<Node>();
+
+    Ptr<BasicEnergySource> source = CreateObject<BasicEnergySource>();
+    source->SetInitialEnergy(initialEnergyJ);
+    source->SetSupplyVoltage(supplyVoltageV);
+    // 3 J are drawn between two consecutive updates
+    source->SetEnergyUpdateInterval(Seconds(1));
+    source->SetNode(node);
+
+    // This device model keeps drawing current when the energy source is depleted
+    Ptr<SimpleDeviceEnergyModel> model = CreateObject<SimpleDeviceEnergyModel>();
+    model->SetEnergySource(source);
+    model->SetNode(node);
+    source->AppendDeviceEnergyModel(model);
+
+    model->SetCurrentA(currentA);
+
+    Simulator::Stop(Seconds(5));
+    Simulator::Run();
+
+    const double remainingEnergyJ = source->GetRemainingEnergy();
+    const double energyFraction = source->GetEnergyFraction();
+
+    source->Dispose();
+    model->Dispose();
+    Simulator::Destroy();
+
+    NS_TEST_ASSERT_MSG_EQ(remainingEnergyJ, 0, "The energy source must be empty");
+    NS_TEST_ASSERT_MSG_EQ(energyFraction, 0, "The energy fraction must be zero");
+}
+
+/**
+ * @ingroup energy-tests
+ *
  * @brief Basic energy source TestSuite
  */
 class BasicEnergySourceTestSuite : public TestSuite
@@ -87,6 +144,7 @@ BasicEnergySourceTestSuite::BasicEnergySourceTestSuite()
     : TestSuite("basic-energy-source", Type::UNIT)
 {
     AddTestCase(new BasicEnergySourceSmallEnergyTestCase, TestCase::Duration::QUICK);
+    AddTestCase(new BasicEnergySourceExhaustedTestCase, TestCase::Duration::QUICK);
 }
 
 /// create an instance of the test suite
