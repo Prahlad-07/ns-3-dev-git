@@ -50,6 +50,7 @@ This file is a best-effort approach to solving this issue; we will do our best b
 ### Changed behavior
 
 * (wifi) Monitor sniffer events for a transmitted frame (`MonitorSniffer` and the deprecated `MonitorSnifferTx`) are raised when the PPDU transmission completes. The PCAP record time and the radiotap TSFT of a transmitted frame are therefore the end of the PPDU.
+* (energy) `GenericBatteryModel::GetEnergyFraction()` returns a fraction in the range [0, 1], as documented by `EnergySource::GetEnergyFraction()` and as the other energy sources do; previously it returned the state of charge as a percentage. Use `GenericBatteryModel::GetStateOfCharge()` to obtain the percentage.
 * (visualizer) `visualizer.start()`, and `Simulator::Run()` under `VisualSimulatorImpl`, return when **Exit** is clicked on the page, after running the rest of the simulation without the visualizer, so the scenario's code after them runs; previously they only returned when the process was interrupted. The page is only reachable with the token in the URL that the visualizer prints and opens.
 
 ## Changes from ns-3.48 to ns-3.49
