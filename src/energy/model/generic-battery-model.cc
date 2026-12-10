@@ -183,7 +183,8 @@ double
 GenericBatteryModel::GetEnergyFraction()
 {
     NS_LOG_FUNCTION(this);
-    return GetStateOfCharge();
+    // the state of charge is a percentage
+    return GetStateOfCharge() / 100;
 }
 
 void
