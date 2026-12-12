@@ -204,10 +204,13 @@ BasicEnergyHarvesterVaryingPowerTestCase::DoRun()
     const double expectedTotalEnergyHarvestedJ = m_expectedEnergyJ;
 
     // The energy source also receives the energy harvested since then
-    const double expectedRemainingEnergyJ =
-        source->GetInitialEnergy() + m_expectedEnergyJ +
+    const double expectedEnergyHarvestedUntilNowJ =
+        m_expectedEnergyJ +
         harvester->GetPower() * (Simulator::Now() - m_lastPowerChange).GetSeconds();
+    const double expectedRemainingEnergyJ =
+        source->GetInitialEnergy() + expectedEnergyHarvestedUntilNowJ;
     const double remainingEnergyJ = source->GetRemainingEnergy();
+    const double totalEnergyHarvestedJ = harvester->GetTotalEnergyHarvested();
 
     source->Dispose();
     harvester->Dispose();
@@ -218,6 +221,10 @@ BasicEnergyHarvesterVaryingPowerTestCase::DoRun()
                               expectedTotalEnergyHarvestedJ,
                               tolerance,
                               "Incorrect total energy harvested");
+    NS_TEST_ASSERT_MSG_EQ_TOL(totalEnergyHarvestedJ,
+                              expectedEnergyHarvestedUntilNowJ,
+                              tolerance,
+                              "Incorrect total energy harvested until now");
     NS_TEST_ASSERT_MSG_EQ_TOL(remainingEnergyJ,
                               expectedRemainingEnergyJ,
                               tolerance,

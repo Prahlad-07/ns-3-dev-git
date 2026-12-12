@@ -21,6 +21,7 @@ This file is a best-effort approach to solving this issue; we will do our best b
 * (mesh) Added the `PreqReceived`, `PrepReceived` and `PerrReceived` trace sources to `dot11s::HwmpProtocol`, fired when a PREQ, PREP or PERR element is received from a neighbor, and `flame::FlameProtocol::GetRoutingTable()`.
 * (sixlowpan) Added `SixLowPanAdaptiveFlooding`, a mesh-under forwarding policy that adapts the re-broadcast rate to the observed network activity using the Trickle algorithm (RFC 6206), with per-packet forwarding deadlines and redundancy-based discarding.
 * (zigbee) Added support for `ZigbeeZdo::IeeeAddrRequest` which allows obtaining remote nodes network address (16 bit address) using their IEEE address (64 bit address) as a reference.
+* (energy) Added `BasicEnergyHarvester::GetTotalEnergyHarvested()`, which returns the total energy harvested until the current time.
 * (antenna) `PhasedArrayModel::InvalidateChannels()` is now public, so that a new channel model can generate the channels of antennas used by another channel model.
 * (wifi) Added a new `PcapConfiguration` which can be set using new method **ConfigPcapOptions** of `WifiHelper`.
 * (visualizer) Added `visualizer.enable_flow_monitor()` to plot FlowMonitor statistics; `PyViz::ConnectTrace()`, which connects one of the generic handlers `Tx`, `Rx` and `Drop` to a Config path; and `PyViz::RecordTx()`, `RecordRx()` and `RecordDrop()`.
@@ -51,6 +52,7 @@ This file is a best-effort approach to solving this issue; we will do our best b
 
 * (wifi) Monitor sniffer events for a transmitted frame (`MonitorSniffer` and the deprecated `MonitorSnifferTx`) are raised when the PPDU transmission completes. The PCAP record time and the radiotap TSFT of a transmitted frame are therefore the end of the PPDU.
 * (energy) `GenericBatteryModel::GetEnergyFraction()` returns a fraction in the range [0, 1], as documented by `EnergySource::GetEnergyFraction()` and as the other energy sources do; previously it returned the state of charge as a percentage. Use `GenericBatteryModel::GetStateOfCharge()` to obtain the percentage.
+* (energy) `BasicEnergySource` is left empty when the devices draw more energy than it holds between two updates. Previously, the simulation aborted in builds with asserts enabled, and the remaining energy became negative otherwise.
 * (visualizer) `visualizer.start()`, and `Simulator::Run()` under `VisualSimulatorImpl`, return when **Exit** is clicked on the page, after running the rest of the simulation without the visualizer, so the scenario's code after them runs; previously they only returned when the process was interrupted. The page is only reachable with the token in the URL that the visualizer prints and opens.
 
 ## Changes from ns-3.48 to ns-3.49

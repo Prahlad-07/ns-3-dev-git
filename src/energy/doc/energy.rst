@@ -229,7 +229,7 @@ Energy Model objects through the Energy Source object to obtain energy
 consumption information of individual devices. Moreover, the user can
 access to the Energy Harvester objects in order to gather information
 regarding the current harvestable power and the total energy harvested
-by the harvester.
+by the harvester (e.g., ``BasicEnergyHarvester::GetTotalEnergyHarvested()``).
 
 Helpers
 ~~~~~~~

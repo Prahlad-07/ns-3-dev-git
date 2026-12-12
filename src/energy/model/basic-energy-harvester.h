@@ -83,6 +83,15 @@ class BasicEnergyHarvester : public EnergyHarvester
      */
     int64_t AssignStreams(int64_t stream);
 
+    /**
+     * @returns The total energy harvested until now, in Joules.
+     *
+     * Unlike the TotalEnergyHarvested trace source, which changes when the harvested
+     * power is updated, the returned value includes the energy harvested since the
+     * last update of the harvested power.
+     */
+    double GetTotalEnergyHarvested() const;
+
   private:
     /// Defined in ns3::Object
     void DoInitialize() override;

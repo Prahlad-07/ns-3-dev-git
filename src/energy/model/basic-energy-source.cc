@@ -14,6 +14,8 @@
 #include "ns3/simulator.h"
 #include "ns3/trace-source-accessor.h"
 
+#include <algorithm>
+
 namespace ns3
 {
 namespace energy
@@ -217,8 +219,9 @@ BasicEnergySource::CalculateRemainingEnergy()
     NS_ASSERT(duration.IsPositive());
     // energy = current * voltage * time
     double energyToDecreaseJ = totalCurrentA * m_supplyVoltageV * duration.GetSeconds();
-    NS_ASSERT(m_remainingEnergyJ >= energyToDecreaseJ);
-    m_remainingEnergyJ -= energyToDecreaseJ;
+    // a device that ignores the depletion of the energy source cannot draw more
+    // energy than the energy source holds
+    m_remainingEnergyJ = std::max(m_remainingEnergyJ.Get() - energyToDecreaseJ, 0.0);
     NS_LOG_DEBUG("BasicEnergySource:Remaining energy = " << m_remainingEnergyJ);
 }
 
