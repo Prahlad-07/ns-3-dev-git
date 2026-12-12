@@ -51,6 +51,7 @@ but other contemporaneous versions may also work.
 - (wifi) Extend MinstrelHT rate manager to support UHR rates
 - (wifi) Extend Thompson Sampling rate manager to support EHT rates
 - (wifi) Extend Thompson Sampling rate manager to support UHR rates
+- (energy) Added `BasicEnergyHarvester::GetTotalEnergyHarvested()` to obtain the total energy harvested until the current time.
 - (wifi) Add a `BackoffMonitor` class to track changes in the backoff status of an Access Category over a link.
 
 ### Bugs fixed
@@ -60,6 +61,12 @@ but other contemporaneous versions may also work.
 - (visualizer) PyViz simulations no longer slow down over time: stepping now goes through `Simulator::Run()`, which stops `Time` from tracking every `Time` object.
 - (visualizer) Restarting a PyViz simulation no longer aborts when the scenario uses `Names`, and no longer frees objects the scenario created from Python.
 - (visualizer) CSMA receptions are no longer counted twice by PyViz.
+- (energy) `BasicEnergySource` no longer rounds the energy drawn between two updates to a multiple of 1 nJ, which discarded the consumption of devices drawing very small currents.
+- (energy) `SimpleDeviceEnergyModel::SetCurrentA()` no longer charges the time elapsed before the change to the energy source at the new current.
+- (energy) `BasicEnergyHarvester` now accounts the energy harvested in an update interval at the power harvested during that interval, instead of the power drawn for the next one.
+- (energy) `GenericBatteryModel::GetEnergyFraction()` now returns a fraction in the range [0, 1] instead of a percentage.
+- (energy) `BasicEnergySource` no longer aborts the simulation, or reports a negative remaining energy, when the devices draw more energy than it holds between two updates.
+- (energy) `GenericBatteryModelHelper::SetCellPack()` no longer truncates the ratio of cells in series to cells in parallel when scaling the internal resistance.
 - (wifi) Fixed the Channel Center Frequency Segment 1 (CCFS1) subfield in the VHT Operation element when the operating channel is 80+80 MHz.
 - (wifi) Fixed the Channel Center Frequency Segment 1 (CCFS1) subfield in the HE 6 GHz Operation Information field when the operating channel is 80+80 MHz.
 - (examples) Fixed incorrect channel settings when 80+80 MHz is used in the `wifi-vht-network` and `wifi-he-network` examples.

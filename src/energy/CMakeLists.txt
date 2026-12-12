@@ -40,5 +40,7 @@ build_lib(
     model/simple-device-energy-model.h
   LIBRARIES_TO_LINK ${libnetwork}
   TEST_SOURCES test/basic-energy-harvester-test.cc
+               test/basic-energy-source-test.cc
                test/generic-battery-test.cc
+               test/simple-device-energy-model-test.cc
 )

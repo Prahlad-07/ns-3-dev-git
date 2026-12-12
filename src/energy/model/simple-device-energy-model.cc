@@ -103,10 +103,11 @@ SimpleDeviceEnergyModel::SetCurrentA(double current)
     m_totalEnergyConsumption += energyToDecrease;
     // update last update time stamp
     m_lastUpdateTime = Simulator::Now();
+    // notify energy source before the current changes, because the energy source
+    // charges the time elapsed since its last update at the current it reads now
+    m_source->UpdateEnergySource();
     // update the current drain
     m_actualCurrentA = current;
-    // notify energy source
-    m_source->UpdateEnergySource();
 }
 
 void

@@ -98,6 +98,14 @@ BasicEnergyHarvester::GetHarvestedPowerUpdateInterval() const
     return m_harvestedPowerUpdateInterval;
 }
 
+double
+BasicEnergyHarvester::GetTotalEnergyHarvested() const
+{
+    NS_LOG_FUNCTION(this);
+    Time duration = Simulator::Now() - m_lastHarvestingUpdateTime;
+    return m_totalEnergyHarvestedJ.Get() + duration.GetSeconds() * m_harvestedPower.Get();
+}
+
 /*
  * Private functions start here.
  */
@@ -124,15 +132,16 @@ BasicEnergyHarvester::UpdateHarvestedPower()
 
     m_energyHarvestingUpdateEvent.Cancel();
 
-    CalculateHarvestedPower();
-
     energyHarvested = duration.GetSeconds() * m_harvestedPower;
 
     // update total energy harvested
     m_totalEnergyHarvestedJ += energyHarvested;
 
-    // notify energy source
+    // notify energy source before the harvested power changes, because the energy
+    // source accounts the time elapsed since its last update at the power it reads now
     GetEnergySource()->UpdateEnergySource();
+
+    CalculateHarvestedPower();
 
     // update last harvesting time stamp
     m_lastHarvestingUpdateTime = Simulator::Now();
